@@ -334,6 +334,16 @@ footer{color:var(--dim);font-size:13px}
 .rv-body{flex:1;overflow:auto;padding:24px 16px 40px;display:flex;justify-content:center}
 .rv-body img{width:100%;max-width:880px;height:auto;align-self:flex-start;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#fff}
 .pill .ic{width:18px;height:18px}
+.sq-modal{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+.sq-card{position:relative;width:100%;max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(160deg,#24357c 0%,#181818 55%);border-radius:16px;padding:clamp(22px,4vw,34px);display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:upIn .25s ease both}
+.sq-x{position:absolute;top:14px;right:14px}
+.sq-art{width:88px;height:88px;border-radius:8px}
+.sq-card h2{font-size:clamp(28px,4vw,38px);font-weight:900;letter-spacing:-.03em}
+.sq-card p{font-size:15.5px;color:#E6E6E6}
+.sq-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:#DADADA}
+.sq-list li::marker{color:var(--accent)}
+.sq-why{font-style:italic;color:var(--muted)!important}
+.sq-go{align-self:flex-start;margin-top:4px}
 .ask-fab{position:fixed;right:16px;bottom:104px;z-index:48;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;background:var(--accent);color:#000;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .15s ease}
 .ask-fab:hover{transform:scale(1.04)}
 .ask-fab .ic{width:20px;height:20px}
@@ -1017,9 +1027,11 @@ footer{color:var(--dim);font-size:13px}
         </article>
         <article class="build">
           <span class="art" data-art="sql"></span>
-          <span class="status wip">In progress</span>
-          <h3>SQL Tool</h3>
-          <p>Coming soon.</p>
+          <span class="status live">Live</span>
+          <h3>SQL in Seven</h3>
+          <p>A free, hands-on SQL course that runs right in your browser.</p>
+          <div class="chips-row"><span>20 chapters</span><span>7 days</span><span>Certificate</span></div>
+          <button type="button" class="pill green" data-act="sql"><span class="ic" data-ic="db"></span>See SQL in Seven</button>
         </article>
       </div>
     </div>
@@ -1171,6 +1183,23 @@ footer{color:var(--dim);font-size:13px}
   <div id="q-next"></div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="sq-modal" id="sq" hidden role="dialog" aria-modal="true" aria-labelledby="sq-t">
+  <div class="sq-card">
+    <button type="button" class="ask-x sq-x" id="sq-close" aria-label="Close"><span class="ic" data-ic="close"></span></button>
+    <span class="art sq-art" data-art="sql"></span>
+    <p class="kind">Personal build · Live</p>
+    <h2 id="sq-t">SQL in Seven</h2>
+    <p>SQL in Seven is a free, hands-on SQL course I built that runs entirely in your browser, with nothing to install. It takes you from your first SELECT to confident querying in 20 short chapters over seven days.</p>
+    <ul class="sq-list">
+      <li><b>Learn, practice, quiz:</b> every chapter has a lesson, hands-on exercises and a quick quiz.</li>
+      <li><b>A real SQL editor:</b> write and run queries on sample tables, and reset the data anytime.</li>
+      <li><b>A built-in guide:</b> ask questions as you go.</li>
+      <li><b>Finish strong:</b> a final exam and a certificate at the end.</li>
+    </ul>
+    <p class="sq-why">I built it because SQL changed how I work with data, and learning it should feel less like memorizing and more like doing.</p>
+    <a class="pill green sq-go" href="https://sonaalikadoesbuild.github.io/sql-in-seven/" target="_blank" rel="noopener"><span class="ic" data-ic="play"></span>Open SQL in Seven</a>
+  </div>
+</div>
 <button type="button" class="ask-fab" id="ask-fab" aria-expanded="false" aria-controls="ask"><span class="ic" data-ic="chat"></span><span>Ask me anything about Sona</span></button>
 <section class="ask" id="ask" hidden aria-label="Ask me anything about Sona">
   <header class="ask-head">
@@ -1514,7 +1543,7 @@ document.addEventListener('click',function(e){
   var a=e.target.closest('[data-go]');
   if(a){e.preventDefault();stopTour();var tid=a.getAttribute('data-target');go(a.getAttribute('data-go'),{mode:'push',target:tid?document.getElementById(tid):null});closeSearch();return}
   var b=e.target.closest('[data-act]');
-  if(b){var act=b.getAttribute('data-act');if(act==='resume'){openResume()}else if(act==='tour'){tourTimer?stopTour():startTour()}else if(act==='shuffle'){shuffle()}else if(act==='like'){toggleLike()}}
+  if(b){var act=b.getAttribute('data-act');if(act==='resume'){openResume()}else if(act==='sql'){openSql()}else if(act==='tour'){tourTimer?stopTour():startTour()}else if(act==='shuffle'){shuffle()}else if(act==='like'){toggleLike()}}
 });
 
 /* ---------- Search ---------- */
@@ -1548,6 +1577,14 @@ qIn.addEventListener('keydown',function(e){
 });
 resEl.addEventListener('mousedown',function(e){var b=e.target.closest('.res');if(b){e.preventDefault();pick(+b.getAttribute('data-i'))}});
 document.addEventListener('click',function(e){if(!e.target.closest('.search'))closeSearch()});
+
+/* ---------- SQL in Seven ---------- */
+var sq=document.getElementById('sq'),sqFrom=null;
+function openSql(){sqFrom=document.activeElement;stopTour();sq.hidden=false;document.getElementById('sq-close').focus()}
+function closeSql(){sq.hidden=true;if(sqFrom&&sqFrom.focus)sqFrom.focus()}
+document.getElementById('sq-close').addEventListener('click',closeSql);
+sq.addEventListener('click',function(e){if(e.target===sq)closeSql()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sq.hidden)closeSql()});
 
 /* ---------- Resume viewer ---------- */
 var rv=document.getElementById('rv'), rvFrom=null;
@@ -1884,7 +1921,8 @@ var INTENTS=[
  {k:["hobby","hobbi","fun","free","weekend","outside","passion","like","love","enjoy"],need:["hobby","hobbi","fun","free","weekend","outside","passion","enjoy","love","like"],a:"Outside work, Sona loves music (every genre), gaming, cooking different cuisines, and staying active with yoga, hiking, long walks and lifting."},
  {k:["club","student","government","leader","leadership","ball","ambassador","young","indian"],a:"At Thunderbird she served in <b>student government</b>, was part of the <b>AI Club</b> and <b>Global Sounds</b>, and was invited to the 35th Annual Ambassadors Ball. Before that she was secretary of the <b>Young Indians</b> chapter at Amrita School of Business, running 10+ community initiatives."},
  {k:["teach","ta","assistant","grosse","professor"],a:"In her final semester she was a graduate teaching assistant for <b>Dr. Robert Grosse</b> at Thunderbird, helping with research and leading class discussions."},
- {k:["project","build","built","side","sql","trivia","portfolio","make"],a:"Her personal builds include the <b>Do You Think You Know This?</b> trivia game on this site and a <b>SQL tool</b> that makes querying data easier (coming soon). She has also built an AI agent and rapid prototypes."},
+ {k:["sql","seven","course"],need:["sql","seven","course"],a:"She built <b><a href=\"https://sonaalikadoesbuild.github.io/sql-in-seven/\" target=\"_blank\" rel=\"noopener\">SQL in Seven</a></b>, a free, hands-on SQL course that runs in your browser: 20 chapters over seven days, with lessons, practice, quizzes, a final exam and a certificate."},
+ {k:["project","build","built","side","trivia","portfolio","make"],a:"Her personal builds include the <b>Do You Think You Know This?</b> trivia game on this site and <b><a href=\"https://sonaalikadoesbuild.github.io/sql-in-seven/\" target=\"_blank\" rel=\"noopener\">SQL in Seven</a></b>, a free, hands-on seven-day SQL course that runs in the browser. She has also built an AI agent and rapid prototypes."},
  {k:["why","hire","fit","stand","unique","different"],need:["why","hire","stand","unique","different","fit"],a:"She brings an unusual mix: a law degree, an MBA and a STEM master's, plus hands-on delivery across fintech, biotech, Web3 and an AI startup. She's run cross-functional programs end to end, works comfortably with data and AI, and is a practical, curious learner."},
  {k:["visa","sponsor","salary","pay","compensat","relocat","authoriz"],a:"That's best discussed with Sona directly. Grab a time on her calendar:"+calLine}
 ];
